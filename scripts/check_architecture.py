@@ -60,11 +60,15 @@ def check_backend(app_dir: Path) -> list[tuple[str, str, str]]:
         filename = parts[-1]
 
         for name in imports:
-            if domain and filename == "router.py":
-                if name.startswith("sqlalchemy") or re.match(
-                    r"app\.domains\.\w+\.(models|repository)\b", name
-                ):
-                    violations.append((rel, name, "BE1 router must not use ORM/repository"))
+            if (
+                domain
+                and filename == "router.py"
+                and (
+                    name.startswith("sqlalchemy")
+                    or re.match(r"app\.domains\.\w+\.(models|repository)\b", name)
+                )
+            ):
+                violations.append((rel, name, "BE1 router must not use ORM/repository"))
             if (
                 domain
                 and filename == "service.py"
@@ -80,11 +84,12 @@ def check_backend(app_dir: Path) -> list[tuple[str, str, str]]:
                 )
             ):
                 violations.append((rel, name, "BE3 repository must not import service/router/HTTP"))
-            if parts[0] in {"core", "shared", "db"} and rel != "app/db/models_registry.py":
-                if name.startswith(("app.domains", "app.api")):
-                    violations.append(
-                        (rel, name, "BE4 foundation layer must not import domains/api")
-                    )
+            if (
+                parts[0] in {"core", "shared", "db"}
+                and rel != "app/db/models_registry.py"
+                and name.startswith(("app.domains", "app.api"))
+            ):
+                violations.append((rel, name, "BE4 foundation layer must not import domains/api"))
             if domain:
                 match = re.match(r"app\.domains\.(\w+)\.(\w+)", name)
                 if match and match.group(1) != domain and match.group(1) in _domains(app_dir):
