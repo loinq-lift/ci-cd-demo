@@ -66,7 +66,9 @@ def apply(args: argparse.Namespace) -> None:
     replace_line(env_example, r"^APP_NAME=.*$", f"APP_NAME={args.slug}")
     replace_line(env_example, r"^COMPOSE_PROJECT_NAME=.*$", f"COMPOSE_PROJECT_NAME={args.slug}")
     replace_line(ROOT / "frontend/index.html", r"<title>.*</title>", f"<title>{args.name}</title>")
-    replace_line(ROOT / "frontend/index.html", r'<html lang="[a-z]+">', f'<html lang="{args.locale}">')
+    replace_line(
+        ROOT / "frontend/index.html", r'<html lang="[a-z]+">', f'<html lang="{args.locale}">'
+    )
     replace_line(ROOT / "README.md", r"^# .*$", f"# {args.name}")
 
 

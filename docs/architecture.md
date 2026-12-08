@@ -176,7 +176,7 @@ Không giữ transaction mở khi chờ network dài. Gửi e-mail reset mật k
 
 1. Domain khác chỉ import qua **package root** `app.domains.<domain>`:
    ```python
-   from app.domains.roles import RoleService          # đúng
+   from app.domains.roles import RoleService  # đúng
    from app.domains.roles.repository import RoleRepository  # sai (BE5)
    ```
 2. Không đọc repository hoặc model của domain khác để bypass quy tắc nghiệp vụ.
