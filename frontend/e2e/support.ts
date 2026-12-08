@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
 export const ADMIN = {
@@ -28,5 +29,5 @@ export async function adminApi(request: APIRequestContext) {
 }
 
 export function uniqueSuffix() {
-  return `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
+  return `${Date.now().toString(36)}${randomBytes(3).toString("hex")}`;
 }
