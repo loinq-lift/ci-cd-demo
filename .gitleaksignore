@@ -1,0 +1,3 @@
+# Fake secret used as a fixture: scripts/verify/verify.test.js feeds it to the
+# verify script to prove its hardcoded-secret detector fires. Not a real credential.
+32f76c0e1bed531288d746fe54e768ba474dcfce:scripts/verify/verify.test.js:stripe-access-token:33
