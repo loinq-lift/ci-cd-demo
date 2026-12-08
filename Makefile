@@ -8,7 +8,7 @@ COMPOSE_TEST := docker compose -f compose.test.yml -p $(TEST_PROJECT)
 E2E_ADMIN_PASSWORD ?= E2e-Admin-Pass-$(shell date +%s)
 
 .PHONY: help setup dev down logs migrate seed seed-demo test test-backend test-frontend \
-        e2e check check-backend check-frontend check-architecture check-structure check-migrations \
+        all e2e check check-backend check-frontend check-architecture check-structure check-migrations \
         generate-client reset-local
 
 help: ## Show available commands
@@ -51,6 +51,8 @@ e2e: ## Build the test stack and run Playwright against it
 	E2E_ADMIN_PASSWORD='$(E2E_ADMIN_PASSWORD)' $(COMPOSE_TEST) up -d --build --wait gateway
 	cd frontend && E2E_BASE_URL=http://localhost:18080 E2E_ADMIN_PASSWORD='$(E2E_ADMIN_PASSWORD)' pnpm exec playwright test; \
 	  status=$$?; cd .. && $(COMPOSE_TEST) down -v; exit $$status
+
+all: check test e2e ## Full run: static gates + backend/frontend tests + e2e (needs Docker)
 
 check: check-structure check-architecture check-backend check-frontend ## All static gates (format, lint, types, architecture, SDK drift)
 
