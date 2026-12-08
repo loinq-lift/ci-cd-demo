@@ -27,7 +27,9 @@ import sys
 from pathlib import Path
 
 SHARED_FE = ("components", "layouts", "lib", "hooks", "api", "config", "styles")
-FE_IMPORT = re.compile(r"""(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)""")
+FE_IMPORT = re.compile(
+    r"""(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)"""
+)
 
 
 def _python_imports(path: Path, app_dir: Path) -> list[str]:
@@ -59,23 +61,37 @@ def check_backend(app_dir: Path) -> list[tuple[str, str, str]]:
 
         for name in imports:
             if domain and filename == "router.py":
-                if name.startswith("sqlalchemy") or re.match(r"app\.domains\.\w+\.(models|repository)\b", name):
+                if name.startswith("sqlalchemy") or re.match(
+                    r"app\.domains\.\w+\.(models|repository)\b", name
+                ):
                     violations.append((rel, name, "BE1 router must not use ORM/repository"))
-            if domain and filename == "service.py" and name.split(".")[0] in {"fastapi", "starlette"}:
+            if (
+                domain
+                and filename == "service.py"
+                and name.split(".")[0] in {"fastapi", "starlette"}
+            ):
                 violations.append((rel, name, "BE2 service must not import FastAPI/Starlette"))
-            if domain and filename == "repository.py" and (
-                name.split(".")[0] in {"fastapi", "starlette"}
-                or re.match(r"app\.domains\.\w+\.(service|router)\b", name)
+            if (
+                domain
+                and filename == "repository.py"
+                and (
+                    name.split(".")[0] in {"fastapi", "starlette"}
+                    or re.match(r"app\.domains\.\w+\.(service|router)\b", name)
+                )
             ):
                 violations.append((rel, name, "BE3 repository must not import service/router/HTTP"))
             if parts[0] in {"core", "shared", "db"} and rel != "app/db/models_registry.py":
                 if name.startswith(("app.domains", "app.api")):
-                    violations.append((rel, name, "BE4 foundation layer must not import domains/api"))
+                    violations.append(
+                        (rel, name, "BE4 foundation layer must not import domains/api")
+                    )
             if domain:
                 match = re.match(r"app\.domains\.(\w+)\.(\w+)", name)
                 if match and match.group(1) != domain and match.group(1) in _domains(app_dir):
                     violations.append((rel, name, "BE5 use the other domain's public package root"))
-                if filename in {"models.py", "service.py", "repository.py"} and name.startswith("app.api"):
+                if filename in {"models.py", "service.py", "repository.py"} and name.startswith(
+                    "app.api"
+                ):
                     violations.append((rel, name, "BE6 domain internals must not import app.api"))
     return violations
 
@@ -86,7 +102,9 @@ _DOMAIN_CACHE: dict[Path, set[str]] = {}
 def _domains(app_dir: Path) -> set[str]:
     if app_dir not in _DOMAIN_CACHE:
         root = app_dir / "domains"
-        _DOMAIN_CACHE[app_dir] = {p.name for p in root.iterdir() if p.is_dir()} if root.exists() else set()
+        _DOMAIN_CACHE[app_dir] = (
+            {p.name for p in root.iterdir() if p.is_dir()} if root.exists() else set()
+        )
     return _DOMAIN_CACHE[app_dir]
 
 

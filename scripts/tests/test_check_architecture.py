@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import check_architecture  # noqa: E402
+import check_architecture
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -36,7 +36,11 @@ class CheckerCatchesViolations(unittest.TestCase):
         return "\n".join(check_architecture.run(self.root))
 
     def test_router_importing_models(self) -> None:
-        write(self.root, "backend/app/domains/users/router.py", "from app.domains.users.models import User\n")
+        write(
+            self.root,
+            "backend/app/domains/users/router.py",
+            "from app.domains.users.models import User\n",
+        )
         self.assertIn("BE1", self.rules())
 
     def test_router_importing_sqlalchemy(self) -> None:
@@ -44,11 +48,17 @@ class CheckerCatchesViolations(unittest.TestCase):
         self.assertIn("BE1", self.rules())
 
     def test_service_importing_fastapi(self) -> None:
-        write(self.root, "backend/app/domains/users/service.py", "from fastapi import HTTPException\n")
+        write(
+            self.root, "backend/app/domains/users/service.py", "from fastapi import HTTPException\n"
+        )
         self.assertIn("BE2", self.rules())
 
     def test_repository_importing_service(self) -> None:
-        write(self.root, "backend/app/domains/users/repository.py", "from app.domains.users.service import X\n")
+        write(
+            self.root,
+            "backend/app/domains/users/repository.py",
+            "from app.domains.users.service import X\n",
+        )
         self.assertIn("BE3", self.rules())
 
     def test_core_importing_domain(self) -> None:
@@ -56,16 +66,28 @@ class CheckerCatchesViolations(unittest.TestCase):
         self.assertIn("BE4", self.rules())
 
     def test_cross_domain_deep_import(self) -> None:
-        write(self.root, "backend/app/domains/orders/service.py", "from app.domains.users.repository import R\n")
+        write(
+            self.root,
+            "backend/app/domains/orders/service.py",
+            "from app.domains.users.repository import R\n",
+        )
         self.assertIn("BE5", self.rules())
 
     def test_cross_domain_submodule_via_from_import(self) -> None:
         write(self.root, "backend/app/domains/users/models.py", "")
-        write(self.root, "backend/app/domains/orders/service.py", "from app.domains.users import models\n")
+        write(
+            self.root,
+            "backend/app/domains/orders/service.py",
+            "from app.domains.users import models\n",
+        )
         self.assertIn("BE5", self.rules())
 
     def test_cross_domain_public_root_is_allowed(self) -> None:
-        write(self.root, "backend/app/domains/orders/service.py", "from app.domains.users import UserService\n")
+        write(
+            self.root,
+            "backend/app/domains/orders/service.py",
+            "from app.domains.users import UserService\n",
+        )
         self.assertEqual(self.rules(), "")
 
     def test_shared_fe_importing_feature(self) -> None:
@@ -73,12 +95,18 @@ class CheckerCatchesViolations(unittest.TestCase):
         self.assertIn("FE1", self.rules())
 
     def test_feature_deep_import(self) -> None:
-        write(self.root, "frontend/src/features/orders/x.ts", 'import { A } from "@/features/users/api/users-api";\n')
+        write(
+            self.root,
+            "frontend/src/features/orders/x.ts",
+            'import { A } from "@/features/users/api/users-api";\n',
+        )
         self.assertIn("FE2", self.rules())
 
     def test_feature_relative_deep_import(self) -> None:
         write(self.root, "frontend/src/features/users/api/a.ts", "export const a = 1;\n")
-        write(self.root, "frontend/src/features/orders/x.ts", 'import { a } from "../users/api/a";\n')
+        write(
+            self.root, "frontend/src/features/orders/x.ts", 'import { a } from "../users/api/a";\n'
+        )
         self.assertIn("FE2", self.rules())
 
     def test_feature_importing_app(self) -> None:
@@ -87,7 +115,11 @@ class CheckerCatchesViolations(unittest.TestCase):
 
     def test_allowlist_suppresses_exact_entry(self) -> None:
         write(self.root, "backend/app/domains/users/router.py", "from sqlalchemy import select\n")
-        write(self.root, "scripts/architecture-allowlist.txt", "backend/app/domains/users/router.py::sqlalchemy\n")
+        write(
+            self.root,
+            "scripts/architecture-allowlist.txt",
+            "backend/app/domains/users/router.py::sqlalchemy\n",
+        )
         self.assertEqual(self.rules(), "")
 
 
