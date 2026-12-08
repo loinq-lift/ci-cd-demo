@@ -1,0 +1,27 @@
+name: pre-commit
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pre-commit:
+    runs-on: ubuntu-latest
+    steps:
+      # Code của PR
+      - uses: actions/checkout@v4
+        with:
+          path: pr
+      # Cấu hình của NHÁNH ĐÍCH (tin cậy): PR không tự sửa luật để qua mặt
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pre-commit
+      - name: Chạy pre-commit
+        working-directory: pr
+        run: pre-commit run --all-files --config ../trusted/.pre-commit-config.yaml

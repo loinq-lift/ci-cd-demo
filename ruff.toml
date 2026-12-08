@@ -1,0 +1,45 @@
+line-length = 100          # độ dài dòng tối đa khi format
+target-version = "py311"   # phiên bản Python đích (đổi cho khớp dự án)
+
+[lint]
+select = [
+  # Nền tảng
+  "E",     # lỗi style cơ bản (pycodestyle)
+  "W",     # cảnh báo khoảng trắng, dòng trống
+  "F",     # import/biến không dùng, tên chưa định nghĩa
+  "I",     # sắp xếp import
+  "B",     # mẫu code dễ gây bug ngầm
+  "UP",    # nâng cú pháp cũ lên chuẩn mới
+
+  # Làm sạch & dễ đọc
+  "SIM",   # viết gọn code
+  "C4",    # bỏ list()/dict()/set() thừa
+  "PIE",   # câu lệnh thừa
+  "RET",   # return thừa
+  "N",     # quy ước đặt tên
+  "RUF",   # rule riêng của Ruff
+  "PERF",  # mẫu code chậm
+  "PTH",   # dùng pathlib thay os.path
+  "TC",    # import chỉ cho type hint
+  "ARG",   # tham số không dùng
+
+  # An toàn & vận hành
+  "S",     # bảo mật (bandit)
+  "T20",   # print() bị sót
+  "BLE",   # except quá rộng
+  "DTZ",   # datetime thiếu timezone
+  "ASYNC", # gọi hàm chặn trong async
+  "LOG",   # dùng logging sai cách
+  "G",     # format chuỗi trong lệnh log
+]
+
+ignore = [
+  "E501",  # độ dài dòng để ruff format lo
+]
+
+[lint.per-file-ignores]
+"tests/**"   = ["S101", "ARG", "S105", "S106"]  # test được assert, mật khẩu giả
+"scripts/**" = ["T20"]                          # script CLI được print
+
+[lint.isort]
+known-first-party = ["ten_package_cua_ban"]     # package nội bộ

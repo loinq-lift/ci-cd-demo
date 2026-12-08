@@ -1,0 +1,44 @@
+name: verify
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      # Code của PR (để lấy diff)
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          path: pr
+      # Script + config của NHÁNH ĐÍCH (tin cậy): PR không tự sửa luật verify để qua mặt được
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: pr/package-lock.json
+      - name: Cài dependency của PR
+        working-directory: pr
+        run: npm ci --ignore-scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify
+        working-directory: pr
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_REF: ${{ github.base_ref }}
+        run: node ../trusted/scripts/verify/verify.js --base "$BASE_SHA" --target-branch "$BASE_REF" --json ../verify-report.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-report
+          path: verify-report.json
+          if-no-files-found: ignore

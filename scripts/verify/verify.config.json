@@ -1,0 +1,21 @@
+{
+  "taskIdPattern": "[A-Z][A-Z0-9]*-\\d+(?:-\\d+)*(?:-T\\d+)?",
+  "ignorePatterns": ["(^|/)node_modules/", "(^|/)dist/", "(^|/)build/", "(^|/)coverage/", "\\.lock$", "package-lock\\.json$", "\\.min\\.(js|css)$", "^scripts/verify/"],
+  "commitTypes": ["feat", "fix", "refactor", "perf", "test", "docs", "style", "build", "ci", "chore"],
+  "branchPrefixes": ["feature", "fix", "hotfix", "refactor", "chore"],
+  "protectedBranches": ["main", "staging", "develop"],
+  "modes": {
+    "strict":  { "failOn": ["error", "warn"], "allowIgnore": false, "typecheck": true },
+    "enforce": { "failOn": ["error"],         "allowIgnore": true,  "typecheck": "ci" },
+    "warn":    { "failOn": [],                "allowIgnore": true,  "typecheck": false }
+  },
+  "alwaysFail": ["security."],
+  "severity": {},
+  "limits": { "maxFileBytes": 1048576, "maxImageBytes": 512000, "maxFileLines": 500 },
+  "commands": {
+    "eslint":    ["npx", "--no-install", "eslint", "--max-warnings=0", "{files}"],
+    "prettier":  ["npx", "--no-install", "prettier", "--check", "{files}"],
+    "typecheck": ["npx", "--no-install", "tsc", "--noEmit"],
+    "audit":     ["npm", "audit", "--audit-level=high"]
+  }
+}

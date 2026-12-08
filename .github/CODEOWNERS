@@ -1,0 +1,10 @@
+# Mọi thay đổi phạm vi / cơ chế bảo vệ đều cần Leader duyệt
+/tasks/**/*_scope.json      @LIFT-SOFTWARE-VIETNAM/scope-admins
+/scope.config.json          @LIFT-SOFTWARE-VIETNAM/scope-admins
+/.claude/                   @LIFT-SOFTWARE-VIETNAM/scope-admins
+/scripts/scope/             @LIFT-SOFTWARE-VIETNAM/scope-admins
+/.githooks/                 @LIFT-SOFTWARE-VIETNAM/scope-admins
+/.github/workflows/         @LIFT-SOFTWARE-VIETNAM/scope-admins
+# File dùng chung và module nhạy cảm
+/src/utils/                 @LIFT-SOFTWARE-VIETNAM/scope-admins
+/src/modules/payment/       @LIFT-SOFTWARE-VIETNAM/payment-owners
