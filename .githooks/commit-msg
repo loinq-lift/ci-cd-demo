@@ -1,0 +1,3 @@
+#!/bin/sh
+# Kiểm tra commit message: <type>(<scope>): <TASK-ID> <mô tả>. Bỏ qua được bằng --no-verify, CI kiểm tra lại.
+exec node scripts/verify/verify.js --commit-msg-file "$1"

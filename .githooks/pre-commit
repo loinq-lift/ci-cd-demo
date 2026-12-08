@@ -1,0 +1,5 @@
+#!/bin/sh
+rc=0
+node scripts/verify/verify.js || rc=1
+pre-commit run --hook-stage pre-commit || rc=1
+exit $rc
