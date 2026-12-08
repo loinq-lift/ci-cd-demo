@@ -17,7 +17,7 @@ main:
     - guard_dry_run:
         switch:
           - condition: ${dry_run}
-            return: ${"DRY RUN: would export " + database + " to " + uri}
+            return: '${"DRY RUN: would export " + database + " to " + uri}'
     - export:
         call: googleapis.sqladmin.v1.instances.export
         args:
